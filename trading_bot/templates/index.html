@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Bot - Binance Futures</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #2a5298;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.4);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .button-group button {
+            margin-top: 0;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .alert.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .response-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .response-section.show {
+            display: block;
+        }
+
+        .response-section h3 {
+            color: #2a5298;
+            margin-bottom: 10px;
+        }
+
+        .response-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .response-item:last-child {
+            border-bottom: none;
+        }
+
+        .response-label {
+            font-weight: 600;
+            color: #555;
+            flex: 1;
+        }
+
+        .response-value {
+            color: #2a5298;
+            font-family: 'Courier New', monospace;
+            flex: 1;
+            text-align: right;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-new {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-filled {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-partially_filled {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            color: #555;
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            width: auto;
+            margin-top: 0;
+        }
+
+        .tab-btn.active {
+            color: #2a5298;
+            border-bottom-color: #2a5298;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(42, 82, 152, 0.3);
+            border-radius: 50%;
+            border-top-color: #2a5298;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 Trading Bot</h1>
+            <p class="subtitle">Binance Futures Testnet - Order Placement</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Setup Card -->
+            <div class="card">
+                <h2>🔐 Setup</h2>
+                <div id="setupAlert"></div>
+                <div class="form-group">
+                    <label for="apiKey">API Key</label>
+                    <input type="password" id="apiKey" placeholder="Enter your Binance API key">
+                </div>
+                <div class="form-group">
+                    <label for="apiSecret">API Secret</label>
+                    <input type="password" id="apiSecret" placeholder="Enter your Binance API secret">
+                </div>
+                <button onclick="setupCredentials()">Configure API</button>
+            </div>
+
+            <!-- Orders Card -->
+            <div class="card">
+                <h2>📊 Place Order</h2>
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('market')">Market</button>
+                    <button class="tab-btn" onclick="switchTab('limit')">Limit</button>
+                    <button class="tab-btn" onclick="switchTab('stopLimit')">Stop-Limit</button>
+                </div>
+
+                <!-- Market Order -->
+                <div id="market" class="tab-content active">
+                    <div id="marketAlert"></div>
+                    <div class="form-group">
+                        <label for="marketSymbol">Symbol</label>
+                        <input type="text" id="marketSymbol" placeholder="e.g., BTCUSDT" value="BTCUSDT">
+                    </div>
+                    <div class="form-group">
+                        <label for="marketSide">Side</label>
+                        <select id="marketSide">
+                            <option value="BUY">BUY</option>
+                            <option value="SELL">SELL</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="marketQuantity">Quantity</label>
+                        <input type="number" id="marketQuantity" placeholder="0.1" step="0.001" min="0">
+                    </div>
+                    <button onclick="placeMarketOrder()">Place Market Order</button>
+                    <div id="marketResponse" class="response-section"></div>
+                </div>
+
+                <!-- Limit Order -->
+                <div id="limit" class="tab-content">
+                    <div id="limitAlert"></div>
+                    <div class="form-group">
+                        <label for="limitSymbol">Symbol</label>
+                        <input type="text" id="limitSymbol" placeholder="e.g., BTCUSDT" value="BTCUSDT">
+                    </div>
+                    <div class="form-group">
+                        <label for="limitSide">Side</label>
+                        <select id="limitSide">
+                            <option value="BUY">BUY</option>
+                            <option value="SELL">SELL</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="limitQuantity">Quantity</label>
+                        <input type="number" id="limitQuantity" placeholder="0.1" step="0.001" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="limitPrice">Price</label>
+                        <input type="number" id="limitPrice" placeholder="30000" step="0.01" min="0">
+                    </div>
+                    <button onclick="placeLimitOrder()">Place Limit Order</button>
+                    <div id="limitResponse" class="response-section"></div>
+                </div>
+
+                <!-- Stop-Limit Order -->
+                <div id="stopLimit" class="tab-content">
+                    <div id="stopLimitAlert"></div>
+                    <div class="form-group">
+                        <label for="stopLimitSymbol">Symbol</label>
+                        <input type="text" id="stopLimitSymbol" placeholder="e.g., BTCUSDT" value="BTCUSDT">
+                    </div>
+                    <div class="form-group">
+                        <label for="stopLimitSide">Side</label>
+                        <select id="stopLimitSide">
+                            <option value="BUY">BUY</option>
+                            <option value="SELL">SELL</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="stopLimitQuantity">Quantity</label>
+                        <input type="number" id="stopLimitQuantity" placeholder="0.1" step="0.001" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="stopLimitStopPrice">Stop Price</label>
+                        <input type="number" id="stopLimitStopPrice" placeholder="29000" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="stopLimitPrice">Limit Price</label>
+                        <input type="number" id="stopLimitPrice" placeholder="28900" step="0.01" min="0">
+                    </div>
+                    <button onclick="placeStopLimitOrder()">Place Stop-Limit Order</button>
+                    <div id="stopLimitResponse" class="response-section"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Management Card -->
+        <div class="card">
+            <h2>📈 Order Management</h2>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('status')">Check Status</button>
+                <button class="tab-btn" onclick="switchTab('cancel')">Cancel Order</button>
+            </div>
+
+            <!-- Check Status -->
+            <div id="status" class="tab-content active">
+                <div id="statusAlert"></div>
+                <div class="form-group">
+                    <label for="statusSymbol">Symbol</label>
+                    <input type="text" id="statusSymbol" placeholder="e.g., BTCUSDT" value="BTCUSDT">
+                </div>
+                <div class="form-group">
+                    <label for="statusOrderId">Order ID</label>
+                    <input type="number" id="statusOrderId" placeholder="Enter order ID">
+                </div>
+                <button onclick="checkOrderStatus()">Check Status</button>
+                <div id="statusResponse" class="response-section"></div>
+            </div>
+
+            <!-- Cancel Order -->
+            <div id="cancel" class="tab-content">
+                <div id="cancelAlert"></div>
+                <div class="form-group">
+                    <label for="cancelSymbol">Symbol</label>
+                    <input type="text" id="cancelSymbol" placeholder="e.g., BTCUSDT" value="BTCUSDT">
+                </div>
+                <div class="form-group">
+                    <label for="cancelOrderId">Order ID</label>
+                    <input type="number" id="cancelOrderId" placeholder="Enter order ID">
+                </div>
+                <button onclick="cancelOrder()">Cancel Order</button>
+                <div id="cancelResponse" class="response-section"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isSetup = false;
+
+        function showAlert(elementId, message, type = 'info') {
+            const alertDiv = document.getElementById(elementId);
+            alertDiv.className = `alert ${type}`;
+            alertDiv.textContent = message;
+        }
+
+        function setupCredentials() {
+            const apiKey = document.getElementById('apiKey').value.trim();
+            const apiSecret = document.getElementById('apiSecret').value.trim();
+
+            if (!apiKey || !apiSecret) {
+                showAlert('setupAlert', '❌ API key and secret are required', 'error');
+                return;
+            }
+
+            fetch('/api/setup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ api_key: apiKey, api_secret: apiSecret })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    isSetup = true;
+                    showAlert('setupAlert', '✓ API credentials configured successfully!', 'success');
+                    document.getElementById('apiKey').value = '';
+                    document.getElementById('apiSecret').value = '';
+                } else {
+                    showAlert('setupAlert', `❌ ${data.error}`, 'error');
+                }
+            })
+            .catch(err => {
+                showAlert('setupAlert', `❌ Error: ${err.message}`, 'error');
+            });
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs in current section
+            const tabBtns = event.target.parentElement.querySelectorAll('.tab-btn');
+            const tabContents = event.target.parentElement.parentElement.querySelectorAll('.tab-content');
+
+            tabBtns.forEach(btn => btn.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+
+            // Show selected tab
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function displayOrderResponse(responseElementId, response) {
+            const responseDiv = document.getElementById(responseElementId);
+            if (!response.order && !response.response) return;
+
+            const order = response.order || response.response;
+            responseDiv.classList.add('show');
+
+            let html = '<h3>Order Details</h3>';
+            
+            const items = [
+                ['Order ID', order.orderId],
+                ['Symbol', order.symbol],
+                ['Status', `<span class="status-badge status-${order.status?.toLowerCase()}">${order.status}</span>`],
+                ['Side', order.side],
+                ['Type', order.type],
+                ['Quantity', order.origQty],
+                ['Executed', order.executedQty],
+                ['Price', order.price || '-'],
+                ['Avg Price', order.avgPrice || '-'],
+                ['Time', new Date(order.time).toLocaleString()]
+            ];
+
+            items.forEach(([label, value]) => {
+                html += `<div class="response-item"><span class="response-label">${label}:</span><span class="response-value">${value}</span></div>`;
+            });
+
+            responseDiv.innerHTML = html;
+        }
+
+        function placeMarketOrder() {
+            if (!isSetup) {
+                showAlert('marketAlert', '❌ Please setup API credentials first', 'error');
+                return;
+            }
+
+            const symbol = document.getElementById('marketSymbol').value.trim();
+            const side = document.getElementById('marketSide').value;
+            const quantity = parseFloat(document.getElementById('marketQuantity').value);
+
+            if (!symbol || !quantity) {
+                showAlert('marketAlert', '❌ Please fill in all fields', 'error');
+                return;
+            }
+
+            showAlert('marketAlert', '⏳ Placing order...', 'info');
+
+            fetch('/api/place-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    symbol, side, order_type: 'MARKET', quantity
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('marketAlert', '✓ Market order placed successfully!', 'success');
+                    displayOrderResponse('marketResponse', data);
+                } else {
+                    showAlert('marketAlert', `❌ ${data.error}`, 'error');
+                }
+            })
+            .catch(err => {
+                showAlert('marketAlert', `❌ Error: ${err.message}`, 'error');
+            });
+        }
+
+        function placeLimitOrder() {
+            if (!isSetup) {
+                showAlert('limitAlert', '❌ Please setup API credentials first', 'error');
+                return;
+            }
+
+            const symbol = document.getElementById('limitSymbol').value.trim();
+            const side = document.getElementById('limitSide').value;
+            const quantity = parseFloat(document.getElementById('limitQuantity').value);
+            const price = parseFloat(document.getElementById('limitPrice').value);
+
+            if (!symbol || !quantity || !price) {
+                showAlert('limitAlert', '❌ Please fill in all fields', 'error');
+                return;
+            }
+
+            showAlert('limitAlert', '⏳ Placing order...', 'info');
+
+            fetch('/api/place-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    symbol, side, order_type: 'LIMIT', quantity, price
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('limitAlert', '✓ Limit order placed successfully!', 'success');
+                    displayOrderResponse('limitResponse', data);
+                } else {
+                    showAlert('limitAlert', `❌ ${data.error}`, 'error');
+                }
+            })
+            .catch(err => {
+                showAlert('limitAlert', `❌ Error: ${err.message}`, 'error');
+            });
+        }
+
+        function placeStopLimitOrder() {
+            if (!isSetup) {
+                showAlert('stopLimitAlert', '❌ Please setup API credentials first', 'error');
+                return;
+            }
+
+            const symbol = document.getElementById('stopLimitSymbol').value.trim();
+            const side = document.getElementById('stopLimitSide').value;
+            const quantity = parseFloat(document.getElementById('stopLimitQuantity').value);
+            const stop_price = parseFloat(document.getElementById('stopLimitStopPrice').value);
+            const price = parseFloat(document.getElementById('stopLimitPrice').value);
+
+            if (!symbol || !quantity || !stop_price || !price) {
+                showAlert('stopLimitAlert', '❌ Please fill in all fields', 'error');
+                return;
+            }
+
+            showAlert('stopLimitAlert', '⏳ Placing order...', 'info');
+
+            fetch('/api/place-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    symbol, side, order_type: 'STOP_LOSS_LIMIT', quantity, price, stop_price
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('stopLimitAlert', '✓ Stop-limit order placed successfully!', 'success');
+                    displayOrderResponse('stopLimitResponse', data);
+                } else {
+                    showAlert('stopLimitAlert', `❌ ${data.error}`, 'error');
+                }
+            })
+            .catch(err => {
+                showAlert('stopLimitAlert', `❌ Error: ${err.message}`, 'error');
+            });
+        }
+
+        function checkOrderStatus() {
+            if (!isSetup) {
+                showAlert('statusAlert', '❌ Please setup API credentials first', 'error');
+                return;
+            }
+
+            const symbol = document.getElementById('statusSymbol').value.trim();
+            const order_id = parseInt(document.getElementById('statusOrderId').value);
+
+            if (!symbol || !order_id) {
+                showAlert('statusAlert', '❌ Please fill in all fields', 'error');
+                return;
+            }
+
+            showAlert('statusAlert', '⏳ Fetching order status...', 'info');
+
+            fetch('/api/order-status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ symbol, order_id })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('statusAlert', '✓ Order status retrieved!', 'success');
+                    displayOrderResponse('statusResponse', data);
+                } else {
+                    showAlert('statusAlert', `❌ ${data.error}`, 'error');
+                }
+            })
+            .catch(err => {
+                showAlert('statusAlert', `❌ Error: ${err.message}`, 'error');
+            });
+        }
+
+        function cancelOrder() {
+            if (!isSetup) {
+                showAlert('cancelAlert', '❌ Please setup API credentials first', 'error');
+                return;
+            }
+
+            const symbol = document.getElementById('cancelSymbol').value.trim();
+            const order_id = parseInt(document.getElementById('cancelOrderId').value);
+
+            if (!symbol || !order_id) {
+                showAlert('cancelAlert', '❌ Please fill in all fields', 'error');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to cancel order ${order_id}?`)) {
+                return;
+            }
+
+            showAlert('cancelAlert', '⏳ Cancelling order...', 'info');
+
+            fetch('/api/cancel-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ symbol, order_id })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('cancelAlert', '✓ Order cancelled successfully!', 'success');
+                } else {
+                    showAlert('cancelAlert', `❌ ${data.error}`, 'error');
+                }
+            })
+            .catch(err => {
+                showAlert('cancelAlert', `❌ Error: ${err.message}`, 'error');
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+python-binance==1.0.20
+requests==2.31.0
+httpx==0.25.2
+click==8.1.7
+python-dotenv==1.0.0
